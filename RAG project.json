@@ -1,0 +1,460 @@
+{
+  "name": "RAG project",
+  "nodes": [
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "triggerOn": "specificFolder",
+        "folderToWatch": {
+          "__rl": true,
+          "value": "1aeQwpmaoEfs-QGBWWHbC5x5mRwVn13El",
+          "mode": "list",
+          "cachedResultName": "QnA",
+          "cachedResultUrl": "https://drive.google.com/drive/folders/1aeQwpmaoEfs-QGBWWHbC5x5mRwVn13El"
+        },
+        "event": "fileCreated",
+        "options": {
+          "fileType": "all"
+        }
+      },
+      "type": "n8n-nodes-base.googleDriveTrigger",
+      "typeVersion": 1,
+      "position": [
+        -1104,
+        -160
+      ],
+      "id": "46e05c36-fca2-4f3f-a2c7-24b11f073cca",
+      "name": "Google Drive Trigger",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "RO6Q4w9aaVGx4nOi",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "download",
+        "fileId": {
+          "__rl": true,
+          "value": "={{ $json.id }}",
+          "mode": "id"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        -832,
+        -160
+      ],
+      "id": "16033356-fb8f-4d6b-8683-339f45058135",
+      "name": "Download file",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "RO6Q4w9aaVGx4nOi",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "insert",
+        "pineconeIndex": {
+          "__rl": true,
+          "value": "demoindex",
+          "mode": "list",
+          "cachedResultName": "demoindex"
+        },
+        "options": {
+          "pineconeNamespace": "QnA"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStorePinecone",
+      "typeVersion": 1.3,
+      "position": [
+        -544,
+        -160
+      ],
+      "id": "b304133e-5213-48b8-a65e-5f0c2e2cdab3",
+      "name": "Pinecone Vector Store",
+      "credentials": {
+        "pineconeApi": {
+          "id": "rJgT9vwlX20sys5L",
+          "name": "PineconeApi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.embeddingsOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        -656,
+        112
+      ],
+      "id": "a68a9e7c-d446-425d-8766-322ed4582d0e",
+      "name": "Embeddings OpenAI",
+      "credentials": {
+        "openAiApi": {
+          "id": "CMF1tKQ3adEs2XpK",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "dataType": "binary",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.documentDefaultDataLoader",
+      "typeVersion": 1.1,
+      "position": [
+        -352,
+        112
+      ],
+      "id": "a36e8b2e-3744-4319-a67d-0fbad4c668ca",
+      "name": "Default Data Loader"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        80,
+        -144
+      ],
+      "id": "9119a5e9-f9ef-4625-af8b-c0a7c78fc206",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        -176,
+        -144
+      ],
+      "id": "6e14987b-5a8c-4f41-afd5-fcd08b962b1c",
+      "name": "When chat message received",
+      "webhookId": "61faf260-9ff1-4e32-b32e-506428b2141d"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4.1-mini"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        -64,
+        64
+      ],
+      "id": "e7a8b701-b2a7-4957-83e7-7478efd2c3db",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "CMF1tKQ3adEs2XpK",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "retrieve-as-tool",
+        "toolDescription": "this is a tool to get information about CEO job description",
+        "pineconeIndex": {
+          "__rl": true,
+          "value": "demoindex",
+          "mode": "list",
+          "cachedResultName": "demoindex"
+        },
+        "options": {
+          "pineconeNamespace": "QnA"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStorePinecone",
+      "typeVersion": 1.3,
+      "position": [
+        304,
+        128
+      ],
+      "id": "c5ddfbcf-58bb-44a3-bf09-375da8f4f4a4",
+      "name": "Pinecone Vector Store1",
+      "credentials": {
+        "pineconeApi": {
+          "id": "rJgT9vwlX20sys5L",
+          "name": "PineconeApi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.embeddingsOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        320,
+        320
+      ],
+      "id": "59239c9f-b4f4-49b5-8f04-4e0998baa52a",
+      "name": "Embeddings OpenAI1",
+      "credentials": {
+        "openAiApi": {
+          "id": "CMF1tKQ3adEs2XpK",
+          "name": "OpenAi account"
+        }
+      }
+    }
+  ],
+  "pinData": {
+    "Google Drive Trigger": [
+      {
+        "json": {
+          "parents": [
+            "1aeQwpmaoEfs-QGBWWHbC5x5mRwVn13El"
+          ],
+          "lastModifyingUser": {
+            "displayName": "Shazia Bashir",
+            "kind": "drive#user",
+            "me": true,
+            "permissionId": "03847661785842600068",
+            "emailAddress": "melodious80@gmail.com",
+            "photoLink": "https://lh3.googleusercontent.com/a/ACg8ocIGFdU2wJsDpsvle7loVp-zuA_aJ85psJdyXlbaS5vb9VWGAQ=s64"
+          },
+          "owners": [
+            {
+              "displayName": "Shazia Bashir",
+              "kind": "drive#user",
+              "me": true,
+              "permissionId": "03847661785842600068",
+              "emailAddress": "melodious80@gmail.com",
+              "photoLink": "https://lh3.googleusercontent.com/a/ACg8ocIGFdU2wJsDpsvle7loVp-zuA_aJ85psJdyXlbaS5vb9VWGAQ=s64"
+            }
+          ],
+          "permissions": [
+            {
+              "kind": "drive#permission",
+              "id": "03847661785842600068",
+              "type": "user",
+              "emailAddress": "melodious80@gmail.com",
+              "role": "owner",
+              "displayName": "Shazia Bashir",
+              "photoLink": "https://lh3.googleusercontent.com/a/ACg8ocIGFdU2wJsDpsvle7loVp-zuA_aJ85psJdyXlbaS5vb9VWGAQ=s64",
+              "deleted": false,
+              "pendingOwner": false
+            }
+          ],
+          "spaces": [
+            "drive"
+          ],
+          "capabilities": {
+            "canAcceptOwnership": false,
+            "canAddChildren": false,
+            "canAddMyDriveParent": false,
+            "canChangeCopyRequiresWriterPermission": true,
+            "canChangeItemDownloadRestriction": true,
+            "canChangeSecurityUpdateEnabled": false,
+            "canChangeViewersCanCopyContent": true,
+            "canComment": true,
+            "canCopy": true,
+            "canDelete": true,
+            "canDisableInheritedPermissions": false,
+            "canDownload": true,
+            "canEdit": true,
+            "canEnableInheritedPermissions": true,
+            "canListChildren": false,
+            "canModifyContent": true,
+            "canModifyContentRestriction": true,
+            "canModifyEditorContentRestriction": true,
+            "canModifyOwnerContentRestriction": true,
+            "canModifyLabels": false,
+            "canMoveChildrenWithinDrive": false,
+            "canMoveItemIntoTeamDrive": true,
+            "canMoveItemOutOfDrive": true,
+            "canMoveItemWithinDrive": true,
+            "canReadLabels": false,
+            "canReadRevisions": true,
+            "canRemoveChildren": false,
+            "canRemoveContentRestriction": false,
+            "canRemoveMyDriveParent": true,
+            "canRename": true,
+            "canShare": true,
+            "canTrash": true,
+            "canUntrash": true
+          },
+          "permissionIds": [
+            "03847661785842600068"
+          ],
+          "linkShareMetadata": {
+            "securityUpdateEligible": false,
+            "securityUpdateEnabled": true
+          },
+          "downloadRestrictions": {
+            "itemDownloadRestriction": {
+              "restrictedForReaders": false,
+              "restrictedForWriters": false
+            },
+            "effectiveDownloadRestrictionWithContext": {
+              "restrictedForReaders": false,
+              "restrictedForWriters": false
+            }
+          },
+          "kind": "drive#file",
+          "id": "0BzQzetR4c-caVkhuSkM5ekZ1cVk",
+          "name": "JobDescriptionCEO.pdf",
+          "mimeType": "application/pdf",
+          "starred": false,
+          "trashed": false,
+          "explicitlyTrashed": false,
+          "version": "3975",
+          "webContentLink": "https://drive.google.com/uc?id=0BzQzetR4c-caVkhuSkM5ekZ1cVk&export=download&resourcekey=0-eJgogJdmzhoddK0NEfqd8w",
+          "webViewLink": "https://drive.google.com/file/d/0BzQzetR4c-caVkhuSkM5ekZ1cVk/view?usp=drivesdk&resourcekey=0-eJgogJdmzhoddK0NEfqd8w",
+          "iconLink": "https://drive-thirdparty.googleusercontent.com/16/type/application/pdf",
+          "hasThumbnail": true,
+          "thumbnailLink": "https://lh3.googleusercontent.com/drive-storage/AJQWtBNIDNA2ib1H7FSmRz7eZ1TkU4xFDuDE04ge9yGfVXByLE8riBv9qoqU7AUbs94_OgWEr1WyM63H2uQLohW5D93Md4ozvW0xk8a6eYe7keX8VVxsd0ekAfziVmP7xaKLOX3TXqJfah5E=s220",
+          "thumbnailVersion": "2",
+          "viewedByMe": true,
+          "viewedByMeTime": "2025-10-12T20:58:28.867Z",
+          "createdTime": "2016-11-11T17:09:19.536Z",
+          "modifiedTime": "2016-11-11T17:09:19.536Z",
+          "modifiedByMeTime": "2016-11-11T17:09:19.536Z",
+          "modifiedByMe": true,
+          "shared": false,
+          "ownedByMe": true,
+          "viewersCanCopyContent": true,
+          "copyRequiresWriterPermission": false,
+          "writersCanShare": true,
+          "originalFilename": "JobDescriptionCEO.pdf",
+          "fullFileExtension": "pdf",
+          "fileExtension": "pdf",
+          "md5Checksum": "f684f21923e78a45598c3eff976296ae",
+          "size": "124983",
+          "quotaBytesUsed": "124983",
+          "headRevisionId": "0BzQzetR4c-cadnovWU5lQ0FPR296ZVUyanVIUXFkbkRkOTA0PQ",
+          "isAppAuthorized": false,
+          "resourceKey": "0-eJgogJdmzhoddK0NEfqd8w",
+          "inheritedPermissionsDisabled": false
+        }
+      }
+    ]
+  },
+  "connections": {
+    "Google Drive Trigger": {
+      "main": [
+        [
+          {
+            "node": "Download file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download file": {
+      "main": [
+        [
+          {
+            "node": "Pinecone Vector Store",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings OpenAI": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Pinecone Vector Store",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Default Data Loader": {
+      "ai_document": [
+        [
+          {
+            "node": "Pinecone Vector Store",
+            "type": "ai_document",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pinecone Vector Store1": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings OpenAI1": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Pinecone Vector Store1",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "7bac30bb-772f-4d86-8eb2-89d7f79cb11d",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "09047e9ca4f3afc3d2345493d5610988151d617a5a26d495ed7eb23f23a42f21"
+  },
+  "id": "w5VrF42yqty9hQhM",
+  "tags": []
+}
